@@ -13,6 +13,7 @@ import { columns as columnsUser } from './columns-user';
 type TableViewProps = {
   title: string;
   extension: Extension;
+  datasetName?: string;
 };
 
 type InferDataType<T> = T extends ExtensionType.TWEET ? Tweet : User;
@@ -20,16 +21,16 @@ type InferDataType<T> = T extends ExtensionType.TWEET ? Tweet : User;
 /**
  * Common table view.
  */
-export function TableView({ title, extension }: TableViewProps) {
+export function TableView({ title, extension, datasetName = extension.name }: TableViewProps) {
   const { t } = useTranslation();
 
   // Infer data type (Tweet or User) from extension type.
   type DataType = InferDataType<typeof extension.type>;
 
   // Query records from the database.
-  const { name, type } = extension;
-  const records = useCapturedRecords(name, type);
-  const clearCapturedData = useClearCaptures(name);
+  const { type } = extension;
+  const records = useCapturedRecords(datasetName, type);
+  const clearCapturedData = useClearCaptures(datasetName);
 
   // Control modal visibility for exporting media.
   const [showExportMediaModal, toggleShowExportMediaModal] = useToggle();
@@ -41,6 +42,7 @@ export function TableView({ title, extension }: TableViewProps) {
   return (
     <BaseTableView
       title={title}
+      isTweet={type === ExtensionType.TWEET}
       records={records ?? []}
       columns={columns}
       clear={clearCapturedData}

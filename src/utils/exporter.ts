@@ -1,3 +1,11 @@
+import { Tweet, UserLegacy } from '@/types';
+import {
+  extractQuotedTweet,
+  extractRetweetedTweet,
+  extractTweetFullText,
+  extractTweetMedia,
+  getMediaOriginalUrl,
+} from './api';
 import logger from './logger';
 
 /**
@@ -7,6 +15,7 @@ export const EXPORT_FORMAT = {
   JSON: 'JSON',
   HTML: 'HTML',
   CSV: 'CSV',
+  MARKDOWN: 'Markdown',
 } as const;
 
 export type ExportFormatType = (typeof EXPORT_FORMAT)[keyof typeof EXPORT_FORMAT];
@@ -48,15 +57,17 @@ export function saveFile(filename: string, content: string | Blob, prependBOM: b
  * Export data and download as a file.
  *
  * @param data Data list to export.
- * @param format Export format. (JSON, HTML, CSV)
+ * @param format Export format. (JSON, HTML, CSV, Markdown)
  * @param filename Filename to save.
  * @param translations Translations for headers.
+ * @param datasetName Dataset title for Markdown exports.
  */
 export async function exportData(
   data: DataType[],
   format: ExportFormatType,
   filename: string,
   translations: Record<string, string>,
+  datasetName = 'Tweets',
 ) {
   try {
     let content = '';
@@ -73,6 +84,9 @@ export async function exportData(
       case EXPORT_FORMAT.CSV:
         prependBOM = true;
         content = await csvExporter(data);
+        break;
+      case EXPORT_FORMAT.MARKDOWN:
+        content = markdownExporter(data as Tweet[], datasetName);
         break;
     }
     saveFile(filename, content, prependBOM);
@@ -209,4 +223,65 @@ export async function csvExporter(data: DataType[]) {
   }
 
   return content;
+}
+
+function getMarkdownAuthor(tweet: Tweet) {
+  const user = tweet.core?.user_results?.result;
+  const legacy = user?.legacy as UserLegacy['legacy'] | undefined;
+  const name = user?.core?.name || legacy?.name;
+  const handle = user?.core?.screen_name || legacy?.screen_name;
+  return {
+    handle,
+    label: name && handle ? `${name} (@${handle})` : name || (handle ? `@${handle}` : ''),
+  };
+}
+
+export function markdownExporter(tweets: Tweet[], datasetName: string) {
+  const sections = [
+    `# X ブックマークフォルダ: ${datasetName}
+- エクスポート日時: ${new Date().toISOString()}
+- 件数: ${tweets.length}`,
+  ];
+
+  tweets.forEach((tweet, index) => {
+    const { handle, label } = getMarkdownAuthor(tweet);
+    const createdAt = tweet.legacy?.created_at;
+    const timestamp = createdAt ? Date.parse(createdAt) : NaN;
+    const date = Number.isFinite(timestamp) ? new Date(timestamp).toISOString() : createdAt;
+    const heading = [label, date].filter(Boolean).join(' — ');
+    const lines = [`## ${index + 1}.${heading ? ` ${heading}` : ''}`];
+
+    const source = extractRetweetedTweet(tweet) ?? tweet;
+    const fullText = extractTweetFullText(source);
+    if (fullText) lines.push(fullText);
+
+    const id = tweet.rest_id || tweet.legacy?.id_str;
+    const details: string[] = [];
+    if (handle && id) details.push(`- URL: https://x.com/${handle}/status/${id}`);
+
+    const note = source.note_tweet?.note_tweet_results?.result;
+    const entities = [...(source.legacy?.entities?.urls ?? []), ...(note?.entity_set?.urls ?? [])];
+    const links = new Set(entities.map((entity) => entity.expanded_url).filter(Boolean));
+    if (links.size) details.push(`- リンク: ${[...links].join(', ')}`);
+
+    const media = extractTweetMedia(tweet)
+      .filter((item) => item.media_url_https || item.video_info?.variants?.length)
+      .map(getMediaOriginalUrl)
+      .filter(Boolean);
+    if (media.length) details.push(`- 画像: ${media.join(', ')}`);
+
+    const quote = extractQuotedTweet(source);
+    if (quote) {
+      const content = [getMarkdownAuthor(quote).label, extractTweetFullText(quote)]
+        .filter(Boolean)
+        .map((value) => value.replace(/\r?\n/g, '\n  '))
+        .join(' — ');
+      if (content) details.push(`- 引用: ${content}`);
+    }
+
+    if (details.length) lines.push('', ...details);
+    sections.push(lines.join('\n'));
+  });
+
+  return sections.join('\n\n') + '\n';
 }

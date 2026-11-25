@@ -55,9 +55,10 @@
   "Last changed": "Last changed",
 
   "Data": "Data",
-  "Export captured data as JSON/HTML/CSV file. This may take a while depending on the amount of data. The exported file does not include media files such as images and videos but only the URLs.": "Export captured data as JSON/HTML/CSV file. This may take a while depending on the amount of data. The exported file does not include media files such as images and videos but only the URLs.",
+  "Export captured data to a file. This may take a while depending on the amount of data. The exported file does not include media files such as images and videos but only the URLs.": "Export captured data to a file. This may take a while depending on the amount of data. The exported file does not include media files such as images and videos but only the URLs.",
   "Data length:": "Data length:",
   "Include all metadata:": "Include all metadata:",
+  "Markdown": "Markdown",
   "Export as:": "Export as:",
   "No data selected.": "No data selected.",
   "Cancel": "Cancel",

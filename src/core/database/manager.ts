@@ -69,6 +69,20 @@ export class DatabaseManager {
     return this.captures().where('extension').equals(extName).toArray().catch(this.logError);
   }
 
+  async extGetDatasetNames(extName: string) {
+    const index = this.captures().where('extension');
+    try {
+      const [base, folders] = await Promise.all([
+        index.equals(extName).uniqueKeys(),
+        index.startsWith(`${extName}-`).uniqueKeys(),
+      ]);
+      return [...base, ...folders] as string[];
+    } catch (error) {
+      this.logError(error);
+      return [];
+    }
+  }
+
   async extGetCaptureCount(extName: string) {
     return this.captures().where('extension').equals(extName).count().catch(this.logError);
   }

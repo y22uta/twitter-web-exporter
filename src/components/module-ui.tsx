@@ -7,17 +7,18 @@ import { useToggle } from '@/utils/common';
 
 export type CommonModuleUIProps = {
   extension: Extension;
+  datasetName?: string;
 };
 
 /**
  * A common UI boilerplate for modules.
  */
-export function CommonModuleUI({ extension }: CommonModuleUIProps) {
+export function CommonModuleUI({ extension, datasetName }: CommonModuleUIProps) {
   const { t } = useTranslation();
   const [showModal, toggleShowModal] = useToggle();
 
-  const title = t(extension.name.replace('Module', '') as TranslationKey);
-  const count = useCaptureCount(extension.name);
+  const title = datasetName ?? t(extension.name.replace('Module', '') as TranslationKey);
+  const count = useCaptureCount(datasetName ?? extension.name);
 
   if (extension.type !== 'tweet' && extension.type !== 'user') {
     throw new Error('Incorrect use of CommonModuleUI component.');
@@ -37,7 +38,7 @@ export function CommonModuleUI({ extension }: CommonModuleUIProps) {
         show={showModal}
         onClose={toggleShowModal}
       >
-        <TableView title={title} extension={extension} />
+        <TableView title={title} extension={extension} datasetName={datasetName} />
       </Modal>
     </ExtensionPanel>
   );

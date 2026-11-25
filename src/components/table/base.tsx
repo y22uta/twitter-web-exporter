@@ -42,6 +42,7 @@ declare module '@tanstack/table-core' {
 type BaseTableViewProps<T> = {
   title: string;
   records: T[];
+  isTweet?: boolean;
   columns: ColumnDef<T>[];
   clear: () => void;
   renderActions?: (table: Table<T>) => JSX.Element;
@@ -54,6 +55,7 @@ type BaseTableViewProps<T> = {
 export function BaseTableView<T>({
   title,
   records,
+  isTweet,
   columns,
   clear,
   renderActions,
@@ -185,6 +187,7 @@ export function BaseTableView<T>({
       <ExportDataModal
         title={title}
         table={table}
+        isTweet={isTweet}
         show={showExportDataModal}
         onClose={toggleShowExportDataModal}
       />

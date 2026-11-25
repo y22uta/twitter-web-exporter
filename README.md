@@ -39,6 +39,11 @@
 - 💾 Your data never leaves your computer
 - 💚 Completely free and open-source
 
+## Fork additions
+
+- Open an X bookmark folder and scroll to capture its posts. Each captured folder appears as a separate dataset keyed by its folder ID.
+- Select posts from any tweet dataset and choose Markdown in the export dialog to download a `.md` file for Muse or another AI assistant. The file includes full post text and available links, media URLs, and quoted posts.
+
 ## Installation
 
 1. Install the browser extension [Tampermonkey](https://www.tampermonkey.net/) or [Violentmonkey](https://violentmonkey.github.io/)

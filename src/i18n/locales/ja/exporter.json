@@ -55,9 +55,10 @@
   "Last changed": "前回の変更",
 
   "Data": "データ",
-  "Export captured data as JSON/HTML/CSV file. This may take a while depending on the amount of data. The exported file does not include media files such as images and videos but only the URLs.": "取得したデータをJSON/HTML/CSVファイルとしてエクスポートします。データ量によっては時間がかかる場合があります。エクスポートされたファイルには画像や動画などのメディアファイルは含まれず、URLのみが含まれます。",
+  "Export captured data to a file. This may take a while depending on the amount of data. The exported file does not include media files such as images and videos but only the URLs.": "取得したデータをファイルとしてエクスポートします。データ量によっては時間がかかる場合があります。エクスポートされたファイルには画像や動画などのメディアファイルは含まれず、URLのみが含まれます。",
   "Data length:": "データ件数：",
   "Include all metadata:": "すべてのメタデータを含める：",
+  "Markdown": "Markdown",
   "Export as:": "エクスポート形式：",
   "No data selected.": "データが選択されていません。",
   "Cancel": "キャンセル",

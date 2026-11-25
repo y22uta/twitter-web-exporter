@@ -55,7 +55,7 @@
   "Last changed": "上次變更",
 
   "Data": "資料",
-  "Export captured data as JSON/HTML/CSV file. This may take a while depending on the amount of data. The exported file does not include media files such as images and videos but only the URLs.": "將擷取的資料匯出為 JSON/HTML/CSV 檔案。這可能需要一些時間，具體取決於資料量。匯出的檔案不包括圖片和影片等媒體檔案，只包括它們的 URL。",
+  "Export captured data to a file. This may take a while depending on the amount of data. The exported file does not include media files such as images and videos but only the URLs.": "將擷取的資料匯出為檔案。這可能需要一些時間，具體取決於資料量。匯出的檔案不包括圖片和影片等媒體檔案，只包括它們的 URL。",
   "Data length:": "資料長度：",
   "Include all metadata:": "包括所有中繼資料：",
   "Export as:": "匯出為：",

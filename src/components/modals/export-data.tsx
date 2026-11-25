@@ -7,6 +7,7 @@ import { DataType, EXPORT_FORMAT, ExportFormatType, exportData } from '@/utils/e
 type ExportDataModalProps<T> = {
   title: string;
   table: Table<T>;
+  isTweet?: boolean;
   show?: boolean;
   onClose?: () => void;
 };
@@ -14,7 +15,13 @@ type ExportDataModalProps<T> = {
 /**
  * Modal for exporting data.
  */
-export function ExportDataModal<T>({ title, table, show, onClose }: ExportDataModalProps<T>) {
+export function ExportDataModal<T>({
+  title,
+  table,
+  isTweet,
+  show,
+  onClose,
+}: ExportDataModalProps<T>) {
   const { t } = useTranslation('exporter');
 
   const [selectedFormat, setSelectedFormat] = useSignalState<ExportFormatType>(EXPORT_FORMAT.JSON);
@@ -26,6 +33,11 @@ export function ExportDataModal<T>({ title, table, show, onClose }: ExportDataMo
 
   const selectedRows = table.getSelectedRowModel().rows;
 
+  const formats = Object.values(EXPORT_FORMAT).filter(
+    (type) => isTweet || type !== EXPORT_FORMAT.MARKDOWN,
+  );
+  const isMarkdown = selectedFormat === EXPORT_FORMAT.MARKDOWN;
+
   const onExport = async () => {
     setLoading(true);
     setTotalProgress(selectedRows.length);
@@ -34,6 +46,12 @@ export function ExportDataModal<T>({ title, table, show, onClose }: ExportDataMo
 
     // Prepare data for exporting by iterating through all selected rows in the table.
     for (const row of selectedRows) {
+      if (isMarkdown) {
+        allRecords.push(row.original as DataType);
+        setCurrentProgress(allRecords.length);
+        continue;
+      }
+
       const allCells = row.getAllCells();
       const record: DataType = {};
 
@@ -75,11 +93,13 @@ export function ExportDataModal<T>({ title, table, show, onClose }: ExportDataMo
       }, {});
 
     // Convert data to selected format and download it.
+    const extension = isMarkdown ? 'md' : selectedFormat.toLowerCase();
     await exportData(
       allRecords,
       selectedFormat,
-      `twitter-${title}-${Date.now()}.${selectedFormat.toLowerCase()}`,
+      `twitter-${title}-${Date.now()}.${extension}`,
       headerTranslations,
+      title,
     );
     setLoading(false);
   };
@@ -95,7 +115,7 @@ export function ExportDataModal<T>({ title, table, show, onClose }: ExportDataMo
       <div class="px-4 text-base">
         <p class="text-base-content text-opacity-60 mb-2 leading-5 text-sm">
           {t(
-            'Export captured data as JSON/HTML/CSV file. This may take a while depending on the amount of data. The exported file does not include media files such as images and videos but only the URLs.',
+            'Export captured data to a file. This may take a while depending on the amount of data. The exported file does not include media files such as images and videos but only the URLs.',
           )}
         </p>
         {/* Export options. */}
@@ -110,7 +130,8 @@ export function ExportDataModal<T>({ title, table, show, onClose }: ExportDataMo
           <input
             type="checkbox"
             class="checkbox checkbox-sm"
-            checked={includeMetadata}
+            checked={!isMarkdown && includeMetadata}
+            disabled={isMarkdown}
             onChange={toggleIncludeMetadata}
           />
         </div>
@@ -122,9 +143,9 @@ export function ExportDataModal<T>({ title, table, show, onClose }: ExportDataMo
               setSelectedFormat((e.target as HTMLSelectElement).value as ExportFormatType);
             }}
           >
-            {Object.values(EXPORT_FORMAT).map((type) => (
-              <option key={type} selected={type === selectedFormat}>
-                {type}
+            {formats.map((type) => (
+              <option key={type} value={type} selected={type === selectedFormat}>
+                {type === EXPORT_FORMAT.MARKDOWN ? t('Markdown') : type}
               </option>
             ))}
           </select>

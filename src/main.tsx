@@ -2,6 +2,7 @@ import { render } from 'preact';
 import { App } from './core/app';
 import extensions from './core/extensions';
 
+import BookmarkFolderModule from './modules/bookmark-folder';
 import BookmarksModule from './modules/bookmarks';
 import CommunityMembersModule from './modules/community-members';
 import CommunityTimelineModule from './modules/community-timeline';
@@ -36,6 +37,7 @@ extensions.add(HomeTimelineModule);
 extensions.add(ListTimelineModule);
 extensions.add(CommunityTimelineModule);
 extensions.add(BookmarksModule);
+extensions.add(BookmarkFolderModule);
 extensions.add(LikesModule);
 extensions.add(UserTweetsModule);
 extensions.add(UserMediaModule);
